@@ -1,0 +1,19 @@
+FROM node:18-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y postgresql-client --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
+COPY prisma/ ./prisma/
+
+# SADECE chat-service'in package.json dosyasını kopyala
+COPY services/chat-service/package*.json ./
+
+RUN npm install
+RUN npx prisma generate
+
+# SADECE chat-service'in KENDİ kodunu kopyala
+COPY services/chat-service/ .
+
+RUN chmod +x /app/docker-entrypoint.sh
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["npm", "start"]

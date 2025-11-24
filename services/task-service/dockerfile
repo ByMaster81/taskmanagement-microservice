@@ -1,0 +1,19 @@
+FROM node:18-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y postgresql-client --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
+COPY prisma/ ./prisma/
+
+# SADECE task-service'in package.json dosyasını kopyala
+COPY services/task-service/package*.json ./
+
+RUN npm install
+RUN npx prisma generate
+
+# SADECE task-service'in KENDİ kodunu kopyala
+COPY services/task-service/ .
+
+RUN chmod +x /app/docker-entrypoint.sh
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["npm", "start"]
